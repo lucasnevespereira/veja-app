@@ -51,6 +51,12 @@ export type Recommendation = {
   tags: string[];
 };
 
+export type ExploreSection = {
+  id: string;
+  title: string;
+  titles: Title[];
+};
+
 export type CalendarItem = {
   title: Title;
   episode: Episode;
@@ -65,7 +71,9 @@ export type ProfileStats = {
   episodesWatched: number;
   favorites: number;
   completedTitles: number;
-  tasteProfile: string[];
+  watchlistTitles: number;
+  watchingTitles: number;
+  totalTitles: number;
 };
 
 export type User = {

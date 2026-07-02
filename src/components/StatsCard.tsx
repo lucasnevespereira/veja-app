@@ -15,10 +15,8 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: '45%',
     backgroundColor: colors.surface,
-    borderRadius: 8,
+    borderRadius: 20,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
   value: {
     color: colors.text,

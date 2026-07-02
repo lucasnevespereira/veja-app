@@ -32,16 +32,13 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: 8,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    paddingVertical: spacing.sm,
+    backgroundColor: 'transparent',
   },
   poster: {
-    width: 96,
-    height: 144,
-    borderRadius: 8,
+    width: 86,
+    height: 129,
+    borderRadius: 12,
     backgroundColor: colors.surfaceRaised,
   },
   body: {
@@ -62,8 +59,8 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.text,
-    fontSize: 18,
-    lineHeight: 23,
+    fontSize: 19,
+    lineHeight: 24,
     fontWeight: '900',
   },
   reason: {
@@ -79,7 +76,7 @@ const styles = StyleSheet.create({
   },
   tag: {
     color: colors.violetBright,
-    backgroundColor: 'rgba(139, 92, 246, 0.16)',
+    backgroundColor: 'rgba(124, 108, 255, 0.16)',
     borderRadius: 999,
     overflow: 'hidden',
     paddingHorizontal: 8,

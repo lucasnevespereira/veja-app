@@ -23,8 +23,10 @@ export function ProgressCard({ item, onPress, onNext, onFavorite }: Props) {
             <Ionicons name={item.tracking?.favorite ? 'heart' : 'heart-outline'} color={item.tracking?.favorite ? colors.rose : colors.text} size={18} />
           </Pressable>
         </View>
-        <Text style={styles.detail}>{item.year} · {item.category.replace('_', ' ')}</Text>
-        {item.tracking ? <StatusPill status={item.tracking.status} /> : null}
+        <View style={styles.metaRow}>
+          <Text style={styles.detail}>{item.year}</Text>
+          {item.tracking ? <StatusPill status={item.tracking.status} /> : null}
+        </View>
         <View style={styles.footer}>
           <Text style={styles.progress}>S{item.tracking?.currentSeason ?? 0} · E{item.tracking?.currentEpisode ?? 0}</Text>
           {item.nextEpisode ? (
@@ -43,21 +45,19 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: 8,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: 'transparent',
+    paddingVertical: spacing.sm,
   },
   poster: {
-    width: 82,
-    height: 122,
-    borderRadius: 7,
+    width: 74,
+    height: 110,
+    borderRadius: 12,
     backgroundColor: colors.surfaceRaised,
   },
   body: {
     flex: 1,
     gap: 8,
+    paddingVertical: 2,
   },
   header: {
     flexDirection: 'row',
@@ -66,15 +66,20 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     color: colors.text,
-    fontSize: 17,
-    lineHeight: 21,
+    fontSize: 18,
+    lineHeight: 22,
     fontWeight: '900',
   },
   detail: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '900',
     textTransform: 'capitalize',
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   iconButton: {
     width: 32,

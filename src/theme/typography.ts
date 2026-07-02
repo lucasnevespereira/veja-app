@@ -1,13 +1,13 @@
 export const typography = {
   title: {
-    fontSize: 30,
-    lineHeight: 36,
-    fontWeight: '800' as const,
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: '900' as const,
   },
   section: {
-    fontSize: 20,
-    lineHeight: 26,
-    fontWeight: '800' as const,
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '900' as const,
   },
   body: {
     fontSize: 15,

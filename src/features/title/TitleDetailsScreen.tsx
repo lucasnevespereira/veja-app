@@ -2,35 +2,49 @@ import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { getTitle } from '../api/titles';
-import { patchTracking, progressNext, trackTitle } from '../api/tracking';
-import { EmptyState } from '../components/EmptyState';
-import { Screen } from '../components/Screen';
-import { StatusPill } from '../components/StatusPill';
-import { RootStackParamList } from '../navigation/types';
-import { colors } from '../theme/colors';
-import { spacing } from '../theme/spacing';
-import { typography } from '../theme/typography';
-import { Episode, TrackingStatus } from '../types/api';
+import { getTitle } from '../../api/titles';
+import { patchTracking, progressNext, trackTitle } from '../../api/tracking';
+import { EmptyState } from '../../components/EmptyState';
+import { Screen } from '../../components/Screen';
+import { StatusPill } from '../../components/StatusPill';
+import { RootStackParamList } from '../../navigation/types';
+import { useToastStore } from '../../store/useToastStore';
+import { colors } from '../../theme/colors';
+import { spacing } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
+import { Episode, TrackingStatus } from '../../types/api';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TitleDetails'>;
 
 export function TitleDetailsScreen({ route, navigation }: Props) {
   const queryClient = useQueryClient();
+  const showToast = useToastStore((state) => state.show);
   const { data, isError } = useQuery({ queryKey: ['title', route.params.id], queryFn: () => getTitle(route.params.id) });
   const title = data?.title;
   const tracking = title?.tracking;
   const trackMutation = useMutation({
     mutationFn: (status: TrackingStatus) => trackTitle({ titleId: route.params.id, status }),
-    onSuccess: () => refresh(queryClient, route.params.id),
+    onSuccess: (_data, status) => {
+      refresh(queryClient, route.params.id);
+      showToast(status === 'watchlist' ? 'Saved to Watchlist' : 'Library updated');
+    },
+    onError: () => showToast('Could not update. Check the API.'),
   });
   const favoriteMutation = useMutation({
     mutationFn: () => tracking ? patchTracking(route.params.id, { favorite: !tracking.favorite }) : trackTitle({ titleId: route.params.id, status: 'watchlist', favorite: true }),
-    onSuccess: () => refresh(queryClient, route.params.id),
+    onSuccess: () => {
+      refresh(queryClient, route.params.id);
+      showToast(tracking?.favorite ? 'Removed from Favorites' : 'Added to Favorites');
+    },
+    onError: () => showToast('Could not update. Check the API.'),
   });
   const nextMutation = useMutation({
     mutationFn: () => progressNext(route.params.id),
-    onSuccess: () => refresh(queryClient, route.params.id),
+    onSuccess: () => {
+      refresh(queryClient, route.params.id);
+      showToast('Progress updated');
+    },
+    onError: () => showToast('Could not update progress.'),
   });
 
   if (isError) {
@@ -60,13 +74,15 @@ export function TitleDetailsScreen({ route, navigation }: Props) {
         {title.genres.map((genre: string) => <Text key={genre} style={styles.tag}>{genre}</Text>)}
       </View>
       <Text style={styles.overview}>{title.overview}</Text>
-      <View style={styles.actions}>
-        <Action label="Watchlist" icon="add" onPress={() => trackMutation.mutate('watchlist')} />
+      <View style={styles.primaryActions}>
+        <Action label="Watchlist" icon="bookmark" primary onPress={() => trackMutation.mutate('watchlist')} />
         <Action label="Watching" icon="play" onPress={() => trackMutation.mutate('watching')} />
-        <Action label="Completed" icon="checkmark" onPress={() => trackMutation.mutate('completed')} />
+      </View>
+      <View style={styles.actions}>
+        <Action label="Done" icon="checkmark" onPress={() => trackMutation.mutate('completed')} />
         <Action label="Favorite" icon={tracking?.favorite ? 'heart' : 'heart-outline'} onPress={() => favoriteMutation.mutate()} />
-        <Action label="Next Ep" icon="play-skip-forward" onPress={() => nextMutation.mutate()} />
-        <Action label="Would I like this?" icon="sparkles" onPress={() => navigation.navigate('Tabs', { screen: 'Discover' })} />
+        <Action label="Next" icon="play-skip-forward" onPress={() => nextMutation.mutate()} />
+        <Action label="Ask AI" icon="sparkles" onPress={() => navigation.navigate('AskAI')} />
       </View>
       {data.episodes.length ? (
         <View style={styles.episodes}>
@@ -86,14 +102,16 @@ export function TitleDetailsScreen({ route, navigation }: Props) {
 function refresh(queryClient: ReturnType<typeof useQueryClient>, id: string) {
   queryClient.invalidateQueries({ queryKey: ['title', id] });
   queryClient.invalidateQueries({ queryKey: ['my-list'] });
+  queryClient.invalidateQueries({ queryKey: ['library'] });
   queryClient.invalidateQueries({ queryKey: ['calendar'] });
+  queryClient.invalidateQueries({ queryKey: ['stats'] });
 }
 
-function Action({ label, icon, onPress }: { label: string; icon: keyof typeof Ionicons.glyphMap; onPress: () => void }) {
+function Action({ label, icon, primary, onPress }: { label: string; icon: keyof typeof Ionicons.glyphMap; primary?: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={styles.action}>
-      <Ionicons name={icon} color={colors.text} size={16} />
-      <Text style={styles.actionText}>{label}</Text>
+    <Pressable onPress={onPress} style={[styles.action, primary && styles.primaryAction]}>
+      <Ionicons name={icon} color={primary ? colors.background : colors.text} size={16} />
+      <Text style={[styles.actionText, primary && styles.primaryActionText]}>{label}</Text>
     </Pressable>
   );
 }
@@ -102,12 +120,12 @@ const styles = StyleSheet.create({
   hero: {
     marginHorizontal: -spacing.lg,
     marginTop: -spacing.lg,
-    height: 220,
+    height: 250,
   },
   backdrop: {
     width: '100%',
     height: '100%',
-    opacity: 0.72,
+    opacity: 0.62,
   },
   back: {
     position: 'absolute',
@@ -127,9 +145,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   poster: {
-    width: 118,
-    height: 176,
-    borderRadius: 8,
+    width: 122,
+    height: 183,
+    borderRadius: 16,
     backgroundColor: colors.surfaceRaised,
   },
   meta: {
@@ -153,7 +171,7 @@ const styles = StyleSheet.create({
   },
   tag: {
     color: colors.violetBright,
-    backgroundColor: 'rgba(139, 92, 246, 0.16)',
+    backgroundColor: colors.surfaceSoft,
     borderRadius: 999,
     overflow: 'hidden',
     paddingHorizontal: 10,
@@ -165,6 +183,10 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.muted,
   },
+  primaryActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
   actions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -172,17 +194,25 @@ const styles = StyleSheet.create({
   },
   action: {
     minHeight: 42,
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
-    borderRadius: 999,
+    borderRadius: 18,
     backgroundColor: colors.surfaceSoft,
     paddingHorizontal: 13,
+  },
+  primaryAction: {
+    backgroundColor: colors.text,
   },
   actionText: {
     color: colors.text,
     fontSize: 12,
     fontWeight: '900',
+  },
+  primaryActionText: {
+    color: colors.background,
   },
   section: {
     ...typography.section,
@@ -193,10 +223,8 @@ const styles = StyleSheet.create({
   },
   episode: {
     backgroundColor: colors.surface,
-    borderRadius: 8,
+    borderRadius: 18,
     padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
   episodeNo: {
     color: colors.cyan,

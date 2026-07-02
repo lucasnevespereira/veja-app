@@ -30,14 +30,14 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 999,
-    backgroundColor: colors.surface,
+    borderRadius: 18,
+    backgroundColor: colors.surfaceSoft,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   active: {
-    backgroundColor: colors.violet,
-    borderColor: colors.violet,
+    backgroundColor: colors.text,
+    borderColor: colors.text,
   },
   text: {
     color: colors.muted,
@@ -45,6 +45,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   activeText: {
-    color: colors.text,
+    color: colors.background,
   },
 });

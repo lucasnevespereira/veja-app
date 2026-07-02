@@ -24,9 +24,7 @@ export function EmptyState({ message, action, onAction }: Props) {
 const styles = StyleSheet.create({
   box: {
     minHeight: 180,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: 24,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',

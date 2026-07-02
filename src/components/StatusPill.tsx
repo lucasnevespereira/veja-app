@@ -21,11 +21,9 @@ const styles = StyleSheet.create({
   pill: {
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: 'rgba(139, 92, 246, 0.18)',
-    borderWidth: 1,
-    borderColor: 'rgba(167, 139, 250, 0.35)',
+    backgroundColor: 'rgba(124, 108, 255, 0.16)',
   },
   text: {
     color: colors.violetBright,
