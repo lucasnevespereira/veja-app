@@ -1,0 +1,16 @@
+export const colors = {
+  background: '#09090F',
+  surface: '#14141E',
+  surfaceSoft: '#1D1D2A',
+  surfaceRaised: '#242436',
+  text: '#F7F4FF',
+  muted: '#A8A3B8',
+  faint: '#6F6A80',
+  violet: '#8B5CF6',
+  violetBright: '#A78BFA',
+  cyan: '#38BDF8',
+  green: '#34D399',
+  rose: '#FB7185',
+  amber: '#FBBF24',
+  border: '#2E2A3D',
+};
